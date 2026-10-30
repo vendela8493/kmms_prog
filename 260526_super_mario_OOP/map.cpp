@@ -1,8 +1,11 @@
+#include "enemy.hpp"
 #include "map.hpp"
+#include "player.hpp"
 
 #include <cmath>
 #include <iostream>
 #include <sstream>
+#include <windows.h>
 
 namespace rva {
 
@@ -24,7 +27,14 @@ bool Map::is_within(int x, int y) const {
 	return (x >= 0 && x < width && y >= 0 && y < height);
 }
 
-void Map::clear() {
+void Map::set_cursor(int x, int y) const {
+	COORD coord;
+	coord.X = (SHORT)x;
+	coord.Y = (SHORT)y;
+	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+}
+
+void Map::clear_map() {
 	for (int i = 0; i < width; i++) {
 		grid[0][i] = ' ';
 	}
@@ -37,7 +47,7 @@ void Map::clear() {
 	}
 }
 
-void Map::add_object(const GameObject& obj) {
+void Map::add_object_on_map(const GameObject& obj) {
 	int int_x = (int)round(obj.get_x());
 	int int_y = (int)round(obj.get_y());
 	int int_width = (int)round(obj.get_width());
@@ -61,19 +71,43 @@ void Map::show_score(int score) {
 	}
 }
 
-void Map::render() const {
+void Map::show_map() const {
+	set_cursor(0, 0);
 	grid[height - 1][width - 1] = '\0';
 	for (int j = 0; j < height; j++) {
 		std::cout << grid[j] << '\n';
 	}
 }
 
-int Map::get_width() const {
+int Map::get_map_width() const {
 	return width;
 }
 
-int Map::get_height() const {
+int Map::get_map_height() const {
 	return height;
+}
+
+void Map::scroll_map(
+	float dx, Player& player,
+	GameObject* blocks, int blocks_count,
+	Enemy* enemy, int enemies_count
+) {
+	player.move_by(-dx, 0);
+	for (int i = 0; i < blocks_count; i++) {
+		if (player.check_collision(blocks[i])) {
+			player.move_by(dx, 0);
+			return;
+		}
+	}
+	player.move_by(dx, 0);
+
+	for (int i = 0; i < blocks_count; i++) {
+		blocks[i].move_by(dx, 0);
+	}
+
+	for (int i = 0; i < enemies_count; i++) {
+		enemy[i].move_by(dx, 0);
+	}
 }
 
 }

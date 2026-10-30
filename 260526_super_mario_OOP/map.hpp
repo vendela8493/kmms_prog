@@ -4,6 +4,10 @@
 #include "game_object.hpp"
 
 namespace rva {
+	
+
+class Player;
+class Enemy;
 
 class Map {
 	private:
@@ -12,18 +16,25 @@ class Map {
 		char** grid;
 
 		bool is_within(int x, int y) const;
+		void set_cursor(int x, int y) const;
 
 	public:
 		Map(int w = 80, int h = 25);
 		~Map();
 
-		void clear();
-		void add_object(const GameObject& obj);
+		void clear_map();
+		void add_object_on_map(const GameObject& obj);
 		void show_score(int score);
-		void render() const;
+		void show_map() const;
 
-		int get_width() const;
-		int get_height() const;
+		int get_map_width() const;
+		int get_map_height() const;
+		
+		void scroll_map(
+			float dx, Player& player,
+			GameObject* blocks, int blocks_count,
+			Enemy* enemy, int enemies_count
+		);
 };
 
 }

@@ -36,13 +36,6 @@ void player_collision_model(
 
 void remove_enemy(int i, Enemy*& enemy, int& enemies_count);
 
-void scroll_map(
-	float dx, Player& player, Level& level,
-	Enemy*& enemy, int enemies_count
-);
-
-void set_cursor(int x, int y);
-
 int main()
 {
 	const int MAP_WIDTH = 80;
@@ -65,21 +58,27 @@ int main()
 	create_level(current_level, player, level, enemy, enemies_count, score);
 	
 	do {
-		map.clear();
+		map.clear_map();
 		
 		if (GetKeyState(VK_SPACE) < 0) {
 			player.jump();
 		}
 		
 		if (GetKeyState('A') < 0) {
-			scroll_map(1, player, level, enemy, enemies_count);
+			map.scroll_map(
+				1, player, level.get_elements(),
+				level.get_count(), enemy, enemies_count
+			);
 		}
 
 		if (GetKeyState('D') < 0) {
-			scroll_map(-1, player, level, enemy, enemies_count);
+			map.scroll_map(
+				-1, player, level.get_elements(),
+				level.get_count(), enemy, enemies_count
+			);
 		}
 		
-		if (player.get_y() > MAP_HEIGHT) {
+		if (player.get_y() > map.get_map_height()) {
 			kill_player(player, level, enemy, enemies_count, score, current_level);
 			continue;
 		}
@@ -105,25 +104,24 @@ int main()
 		);
 		
 		for (int i = 0; i < level.get_count(); i++) {
-			map.add_object(level.get_elements()[i]);
+			map.add_object_on_map(level.get_elements()[i]);
 		}
 		
 		for (int i = 0; i < enemies_count; i++) {
 			enemy[i].move(level.get_elements(), level.get_count());
 			
-			if (enemy[i].get_y() > MAP_HEIGHT) {
+			if (enemy[i].get_y() > map.get_map_height()) {
 				remove_enemy(i, enemy, enemies_count);
 				i--;
 				continue;
 			}
-			map.add_object(enemy[i]);
+			map.add_object_on_map(enemy[i]);
 		}
 		
-		map.add_object(player);
+		map.add_object_on_map(player);
 		map.show_score(score);
 		
-		set_cursor(0, 0);
-		map.render();
+		map.show_map();
 		
 		Sleep(10);
 	} while (GetKeyState(VK_ESCAPE) >= 0);
@@ -236,36 +234,4 @@ void remove_enemy(int i, Enemy*& enemy, int& enemies_count) {
 		if (temp != nullptr)
 			enemy = temp;
 	}	
-}
-
-void scroll_map(
-	float dx, Player& player, Level& level,
-	Enemy*& enemy, int enemies_count
-) {
-	GameObject* background_elem = level.get_elements();
-    int background_elems_count = level.get_count();
-	
-	player.move_by(-dx, 0);
-	for (int i = 0; i < background_elems_count; i++) {
-		if (player.check_collision(background_elem[i])) {
-			player.move_by(dx, 0);
-			return;
-		}
-	}
-	player.move_by(dx, 0);
-	
-	for (int i = 0; i < background_elems_count; i++) {
-		background_elem[i].move_by(dx, 0);
-	}
-		
-	for (int i = 0; i < enemies_count; i++) {
-		enemy[i].move_by(dx, 0);
-	}
-}
-
-void set_cursor(int x, int y) {
-	COORD coord;
-	coord.X = x;
-	coord.Y = y;
-	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
 }
