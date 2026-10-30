@@ -1,21 +1,23 @@
-#include "enemy.hpp"
 #include "player.hpp"
+#include "sprite.hpp"
 
 namespace rva {
 
-Enemy::Enemy(
+Sprite::Sprite(
 	float init_x, float init_y, 
 	float init_width, float init_height, char init_kind
 )
 	: MovingObject(init_x, init_y, init_width, init_height, init_kind) {}
 
-void Enemy::move(GameObject* background_elem, int background_elems_count) {
-	MovingObject::move(background_elem, background_elems_count);
-
+void Sprite::horizontal_move_object(
+	Sprite& self, 
+	GameObject* blocks, 
+	int blocks_count
+) {
 	move_by(horizontal_speed, 0);
 
-	for (int i = 0; i < background_elems_count; i++) {
-		if (check_collision(background_elem[i])) {
+	for (int i = 0; i < blocks_count; i++) {
+		if (check_collision(blocks[i])) {
 			move_by(-horizontal_speed, 0);
 			horizontal_speed = -horizontal_speed;
 			return;
@@ -24,7 +26,7 @@ void Enemy::move(GameObject* background_elem, int background_elems_count) {
 
 	if (kind == ENEMY) {
 		MovingObject tmp = *this;
-		tmp.MovingObject::move(background_elem, background_elems_count);
+		tmp.MovingObject::move(blocks, blocks_count);
 		if (tmp.get_is_flying()) {
 			move_by(-horizontal_speed, 0);
 			horizontal_speed = -horizontal_speed;
@@ -32,7 +34,14 @@ void Enemy::move(GameObject* background_elem, int background_elems_count) {
 	}
 }
 
-int Enemy::handle_collision(const Player& player, int& score) {
+void Sprite::vertical_move_object(
+	GameObject* blocks, 
+	int blocks_count
+) {
+	MovingObject::move(blocks, blocks_count);
+}
+
+int Sprite::handle_collision(const Player& player, int& score) {
 	if (kind == ENEMY) {
 		if (player.is_stomping(*this)) {
 			score += 50;

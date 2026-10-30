@@ -7,7 +7,7 @@ namespace rva {
 	
 
 class Player;
-class Enemy;
+class Sprite;
 
 class Map {
 	private:
@@ -33,7 +33,7 @@ class Map {
 		void scroll_map(
 			float dx, Player& player,
 			GameObject* blocks, int blocks_count,
-			Enemy* enemy, int enemies_count
+			Sprite* sprites, int sprites_count
 		);
 };
 

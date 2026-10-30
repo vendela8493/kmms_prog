@@ -1,4 +1,4 @@
-#include "enemy.hpp"
+#include "sprite.hpp"
 #include "map.hpp"
 #include "player.hpp"
 
@@ -90,7 +90,7 @@ int Map::get_map_height() const {
 void Map::scroll_map(
 	float dx, Player& player,
 	GameObject* blocks, int blocks_count,
-	Enemy* enemy, int enemies_count
+	Sprite* sprites, int sprites_count
 ) {
 	player.move_by(-dx, 0);
 	for (int i = 0; i < blocks_count; i++) {
@@ -105,8 +105,8 @@ void Map::scroll_map(
 		blocks[i].move_by(dx, 0);
 	}
 
-	for (int i = 0; i < enemies_count; i++) {
-		enemy[i].move_by(dx, 0);
+	for (int i = 0; i < sprites_count; i++) {
+		sprites[i].move_by(dx, 0);
 	}
 }
 

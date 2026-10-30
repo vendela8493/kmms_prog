@@ -1,5 +1,5 @@
-#ifndef ENEMY_HPP
-#define ENEMY_HPP
+#ifndef SPRITE_HPP
+#define SPRITE_HPP
 
 #include "game_object.hpp"
 #include "moving_object.hpp"
@@ -9,18 +9,28 @@ namespace rva {
 
 class Player;
 
-class Enemy : public MovingObject {
+class Sprite : public MovingObject {
 	public:
-		Enemy(
+		Sprite(
 			float init_x = 0, float init_y = 0, 
 			float init_width = 3, float init_height = 2, 
 			char init_kind = ENEMY
 		);
 
-		void move(GameObject* background_elem, int background_elems_count);
+		void horizontal_move_object(
+			Sprite& self, 
+			GameObject* blocks, 
+			int blocks_count
+		);
+
+		void vertical_move_object(
+			GameObject* blocks, 
+			int blocks_count
+		);
+
 		int handle_collision(const Player& player, int& score);
 };
 
 }
 
-#endif // ENEMY_HPP
+#endif // SPRITE_HPP

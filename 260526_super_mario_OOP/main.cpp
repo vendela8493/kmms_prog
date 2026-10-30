@@ -1,4 +1,4 @@
-#include "enemy.hpp"
+#include "sprite.hpp"
 #include "level.hpp"
 #include "map.hpp"
 #include "player.hpp"
@@ -10,31 +10,31 @@
 
 using namespace rva;
 
-Enemy* add_new_enemy(Enemy*& enemy, int& enemies_count);
+Sprite* add_new_sprite(Sprite*& sprite, int& sprites_count);
 
-void spawn_coin(float x, float y, Enemy*& enemy, int& enemies_count);
+void spawn_coin(float x, float y, Sprite*& sprite, int& sprites_count);
 
 void create_level(
 	int current_level, Player& player, Level& level, 
-	Enemy*& enemy, int& enemies_count, int& score
+	Sprite*& sprite, int& sprites_count, int& score
 );
 
 void kill_player(
-	Player& player, Level& level, Enemy*& enemy,
-	int& enemies_count, int& score, int& current_level
+	Player& player, Level& level, Sprite*& sprite,
+	int& sprites_count, int& score, int& current_level
 );
 
 void switch_level(
-	Player& player, Level& level, Enemy*& enemy,
-	int& enemies_count, int& score
+	Player& player, Level& level, Sprite*& sprite,
+	int& sprites_count, int& score
 );
 
 void player_collision_model(
-	Player& player, Enemy*& enemy, int& enemies_count,
+	Player& player, Sprite*& sprite, int& sprites_count,
 	Level& level, int& score, int& current_level
 );
 
-void remove_enemy(int i, Enemy*& enemy, int& enemies_count);
+void remove_sprite(int i, Sprite*& sprite, int& sprites_count);
 
 int main()
 {
@@ -47,15 +47,15 @@ int main()
 	
 	Level level;
 	
-	Enemy* enemy = nullptr;
-	int enemies_count = 0;
+	Sprite* sprite = nullptr;
+	int sprites_count = 0;
 	
 	int score = 0;
 	int current_level = 1;
 	int max_level = 3;
 
 	
-	create_level(current_level, player, level, enemy, enemies_count, score);
+	create_level(current_level, player, level, sprite, sprites_count, score);
 	
 	do {
 		map.clear_map();
@@ -67,19 +67,19 @@ int main()
 		if (GetKeyState('A') < 0) {
 			map.scroll_map(
 				1, player, level.get_elements(),
-				level.get_count(), enemy, enemies_count
+				level.get_count(), sprite, sprites_count
 			);
 		}
 
 		if (GetKeyState('D') < 0) {
 			map.scroll_map(
 				-1, player, level.get_elements(),
-				level.get_count(), enemy, enemies_count
+				level.get_count(), sprite, sprites_count
 			);
 		}
 		
 		if (player.get_y() > map.get_map_height()) {
-			kill_player(player, level, enemy, enemies_count, score, current_level);
+			kill_player(player, level, sprite, sprites_count, score, current_level);
 			continue;
 		}
 		
@@ -93,29 +93,34 @@ int main()
 		
 		if (hit == FULL_BOX) {
 			level.hit_block(hit_idx);
-			spawn_coin(hit_x, hit_y, enemy, enemies_count);
+			spawn_coin(hit_x, hit_y, sprite, sprites_count);
 		} else if (hit == FINISH) {
-			switch_level(player, level, enemy, enemies_count, score);
+			switch_level(player, level, sprite, sprites_count, score);
 			continue;
 		}
 	
 		player_collision_model(
-			player, enemy, enemies_count, level, score, current_level
+			player, sprite, sprites_count, level, score, current_level
 		);
 		
 		for (int i = 0; i < level.get_count(); i++) {
 			map.add_object_on_map(level.get_elements()[i]);
 		}
 		
-		for (int i = 0; i < enemies_count; i++) {
-			enemy[i].move(level.get_elements(), level.get_count());
+		for (int i = 0; i < sprites_count; i++) {
+			sprite[i].horizontal_move_object(
+				sprite[i], level.get_elements(), level.get_count()
+			);
+			sprite[i].vertical_move_object(
+				level.get_elements(), level.get_count()
+			);
 			
-			if (enemy[i].get_y() > map.get_map_height()) {
-				remove_enemy(i, enemy, enemies_count);
+			if (sprite[i].get_y() > map.get_map_height()) {
+				remove_sprite(i, sprite, sprites_count);
 				i--;
 				continue;
 			}
-			map.add_object_on_map(enemy[i]);
+			map.add_object_on_map(sprite[i]);
 		}
 		
 		map.add_object_on_map(player);
@@ -126,112 +131,112 @@ int main()
 		Sleep(10);
 	} while (GetKeyState(VK_ESCAPE) >= 0);
 	
-	free(enemy);
+	free(sprite);
 	
 	return 0;
 }
 
-Enemy* add_new_enemy(Enemy*& enemy, int& enemies_count) {
-	enemies_count++;
-	Enemy* temp = (Enemy*)realloc( enemy, sizeof(*enemy) * enemies_count );
+Sprite* add_new_sprite(Sprite*& sprite, int& sprites_count) {
+	sprites_count++;
+	Sprite* temp = (Sprite*)realloc( sprite, sizeof(*sprite) * sprites_count );
 	if (temp != nullptr) {
-		enemy = temp;
+		sprite = temp;
 	}
-	new (&enemy[enemies_count - 1]) Enemy();
-	return &enemy[enemies_count - 1];
+	new (&sprite[sprites_count - 1]) Sprite();
+	return &sprite[sprites_count - 1];
 }
 
-void spawn_coin(float x, float y, Enemy*& enemy, int& enemies_count) {
-	*add_new_enemy(enemy, enemies_count) = Enemy(x, y - 3, 3, 2, COIN);
-	enemy[enemies_count - 1].set_vertical_speed(-0.7f);
+void spawn_coin(float x, float y, Sprite*& sprite, int& sprites_count) {
+	*add_new_sprite(sprite, sprites_count) = Sprite(x, y - 3, 3, 2, COIN);
+	sprite[sprites_count - 1].set_vertical_speed(-0.7f);
 }
 
 void create_level(
 	int current_level, Player& player, Level& level, 
-	Enemy*& enemy, int& enemies_count, int& score
+	Sprite*& sprite, int& sprites_count, int& score
 ) {
 	system("color 9F");
 	
 	level.load(current_level);
 	
-	free(enemy);
-	enemies_count = 0;
-	enemy = nullptr;
+	free(sprite);
+	sprites_count = 0;
+	sprite = nullptr;
 	
 	player = Player(39, 10);
 	
 	if (current_level == 1) {
-		*add_new_enemy(enemy, enemies_count) = Enemy(25, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(80, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
 	}
 	else if (current_level == 2) {
-		*add_new_enemy(enemy, enemies_count) = Enemy(25, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(80, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(65, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(120, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(160, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(175, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(65, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(160, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(175, 10, 3, 2, ENEMY);
 	}
 	else if (current_level == 3) {
-		*add_new_enemy(enemy, enemies_count) = Enemy(25, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(50, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(80, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(90, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(120, 10, 3, 2, ENEMY);
-		*add_new_enemy(enemy, enemies_count) = Enemy(130, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(50, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(90, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
+		*add_new_sprite(sprite, sprites_count) = Sprite(130, 10, 3, 2, ENEMY);
 	}
 }
 
 void kill_player(
-	Player& player, Level& level, Enemy*& enemy,
-	int& enemies_count, int& score, int& current_level
+	Player& player, Level& level, Sprite*& sprite,
+	int& sprites_count, int& score, int& current_level
 ) {
 	system("color 4F");
 	Sleep(500);
 	score = 0;
-	create_level(current_level, player, level, enemy, enemies_count, score);
+	create_level(current_level, player, level, sprite, sprites_count, score);
 }
 
 void switch_level(
 	Player& player, Level& level,
-	Enemy*& enemy, int& enemies_count, int& score
+	Sprite*& sprite, int& sprites_count, int& score
 ) {
 	level.next_level();
 	system("color 2F");
 	Sleep(500);
-	create_level(level.get_current_level(), player, level, enemy, enemies_count, score);
+	create_level(level.get_current_level(), player, level, sprite, sprites_count, score);
 }
 
 void player_collision_model(
-	Player& player, Enemy*& enemy, int& enemies_count, 
+	Player& player, Sprite*& sprite, int& sprites_count, 
 	Level& level, int& score, int& current_level
 ) {
-	for (int i = 0; i < enemies_count; i++) {
-		if (player.check_collision(enemy[i])) {
-			int result = enemy[i].handle_collision(player, score);
+	for (int i = 0; i < sprites_count; i++) {
+		if (player.check_collision(sprite[i])) {
+			int result = sprite[i].handle_collision(player, score);
 			
 			if (result == 1) {
-				remove_enemy(i, enemy, enemies_count);
+				remove_sprite(i, sprite, sprites_count);
 				i--;
 				continue;
 			} else if (result == -1) {
-				kill_player(player, level, enemy, enemies_count, score, current_level);
+				kill_player(player, level, sprite, sprites_count, score, current_level);
 				return;
 			}
 		}
 	}
 }
 
-void remove_enemy(int i, Enemy*& enemy, int& enemies_count) {
-	enemies_count--;
-	enemy[i] = enemy[enemies_count];
-	if (enemies_count == 0) {
-		free(enemy);
-		enemy = nullptr;
+void remove_sprite(int i, Sprite*& sprite, int& sprites_count) {
+	sprites_count--;
+	sprite[i] = sprite[sprites_count];
+	if (sprites_count == 0) {
+		free(sprite);
+		sprite = nullptr;
 	} else {
-		Enemy* temp = (Enemy*)realloc(enemy, sizeof(*enemy) * enemies_count);
+		Sprite* temp = (Sprite*)realloc(sprite, sizeof(*sprite) * sprites_count);
 		
 		if (temp != nullptr)
-			enemy = temp;
+			sprite = temp;
 	}	
 }
