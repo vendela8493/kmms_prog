@@ -12,8 +12,6 @@ using namespace rva;
 
 Sprite* add_new_sprite(Sprite*& sprite, int& sprites_count);
 
-void spawn_coin(float x, float y, Sprite*& sprite, int& sprites_count);
-
 void create_level(
 	int current_level, Player& player, Level& level, 
 	Sprite*& sprite, int& sprites_count, int& score
@@ -27,11 +25,6 @@ void kill_player(
 void switch_level(
 	Player& player, Level& level, Sprite*& sprite,
 	int& sprites_count, int& score
-);
-
-void player_collision_model(
-	Player& player, Sprite*& sprite, int& sprites_count,
-	Level& level, int& score, int& current_level
 );
 
 void remove_sprite(int i, Sprite*& sprite, int& sprites_count);
@@ -83,25 +76,19 @@ int main()
 			continue;
 		}
 		
-		float hit_x = 0, hit_y = 0;
-		int hit_idx = -1;
-		
-		char hit = player.move_and_check(
+		if (player.vertical_move_object(
+			level,
 			level.get_elements(), level.get_count(),
-			hit_x, hit_y, hit_idx
-		);
-		
-		if (hit == FULL_BOX) {
-			level.hit_block(hit_idx);
-			spawn_coin(hit_x, hit_y, sprite, sprites_count);
-		} else if (hit == FINISH) {
+			sprite, sprites_count)
+			) {
 			switch_level(player, level, sprite, sprites_count, score);
 			continue;
 		}
 	
-		player_collision_model(
-			player, sprite, sprites_count, level, score, current_level
-		);
+		if (player.player_collision_model(level, sprite, sprites_count, score)) {
+			kill_player(player, level, sprite, sprites_count, score, current_level);
+			continue;
+		}
 		
 		for (int i = 0; i < level.get_count(); i++) {
 			map.add_object_on_map(level.get_elements()[i]);
@@ -144,11 +131,6 @@ Sprite* add_new_sprite(Sprite*& sprite, int& sprites_count) {
 	}
 	new (&sprite[sprites_count - 1]) Sprite();
 	return &sprite[sprites_count - 1];
-}
-
-void spawn_coin(float x, float y, Sprite*& sprite, int& sprites_count) {
-	*add_new_sprite(sprite, sprites_count) = Sprite(x, y - 3, 3, 2, COIN);
-	sprite[sprites_count - 1].set_vertical_speed(-0.7f);
 }
 
 void create_level(
@@ -205,26 +187,6 @@ void switch_level(
 	system("color 2F");
 	Sleep(500);
 	create_level(level.get_current_level(), player, level, sprite, sprites_count, score);
-}
-
-void player_collision_model(
-	Player& player, Sprite*& sprite, int& sprites_count, 
-	Level& level, int& score, int& current_level
-) {
-	for (int i = 0; i < sprites_count; i++) {
-		if (player.check_collision(sprite[i])) {
-			int result = sprite[i].handle_collision(player, score);
-			
-			if (result == 1) {
-				remove_sprite(i, sprite, sprites_count);
-				i--;
-				continue;
-			} else if (result == -1) {
-				kill_player(player, level, sprite, sprites_count, score, current_level);
-				return;
-			}
-		}
-	}
 }
 
 void remove_sprite(int i, Sprite*& sprite, int& sprites_count) {

@@ -6,8 +6,15 @@
 #include "section.hpp"
 
 namespace rva {
+	
+class Level;
+class Sprite;
 
 class Player : public MovingObject {
+	private:
+		void remove_sprite(int idx, Sprite*& sprites, int& sprites_count);
+		void spawn_coin(float x, float y, Sprite*& sprites, int& sprites_count);
+		
 	public:
 		Player(
 			float init_x = 0, float init_y = 0,
@@ -16,9 +23,16 @@ class Player : public MovingObject {
 
 		void jump();
 
-		char move_and_check(
-			GameObject* background_elem, int background_elems_count,
-			float& hit_x, float& hit_y, int& hit_index
+		bool vertical_move_object(
+			Level& level,
+			GameObject* blocks, int blocks_count,
+			Sprite*& sprites, int& sprites_count
+		);
+
+		bool player_collision_model(
+			Level& level,
+			Sprite*& sprites, int& sprites_count,
+			int& score
 		);
 
 		bool is_stomping(const GameObject& enemy) const;
