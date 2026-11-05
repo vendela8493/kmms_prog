@@ -17,16 +17,9 @@ class Sprite : public MovingObject {
 			char init_kind = ENEMY
 		);
 
-		void horizontal_move_object(
-			Sprite& self, 
-			GameObject* blocks, 
-			int blocks_count
-		);
+		void horizontal_move_object(GameObject* blocks, int blocks_count);
 
-		void vertical_move_object(
-			GameObject* blocks, 
-			int blocks_count
-		);
+		void vertical_move_object(GameObject* blocks, int blocks_count);
 
 		int handle_collision(const Player& player, int& score);
 		

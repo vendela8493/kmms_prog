@@ -73,7 +73,7 @@ int main()
 		
 		for (int i = 0; i < sprites_count; i++) {
 			sprite[i].horizontal_move_object(
-				sprite[i], level.get_elements(), level.get_count()
+				level.get_elements(), level.get_count()
 			);
 			sprite[i].vertical_move_object(
 				level.get_elements(), level.get_count()

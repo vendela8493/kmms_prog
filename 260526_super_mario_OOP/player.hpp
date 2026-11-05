@@ -12,7 +12,6 @@ class Sprite;
 
 class Player : public MovingObject {
 	private:
-		void remove_sprite(int idx, Sprite*& sprites, int& sprites_count);
 		void spawn_coin(float x, float y, Sprite*& sprites, int& sprites_count);
 		
 	public:

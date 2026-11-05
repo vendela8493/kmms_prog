@@ -12,11 +12,7 @@ Sprite::Sprite(
 )
 	: MovingObject(init_x, init_y, init_width, init_height, init_kind) {}
 
-void Sprite::horizontal_move_object(
-	Sprite& self, 
-	GameObject* blocks, 
-	int blocks_count
-) {
+void Sprite::horizontal_move_object(GameObject* blocks, int blocks_count) {
 	move_by(horizontal_speed, 0);
 
 	for (int i = 0; i < blocks_count; i++) {

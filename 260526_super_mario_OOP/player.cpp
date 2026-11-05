@@ -21,28 +21,10 @@ bool Player::is_stomping(const GameObject& enemy) const {
 		   ((y + height) <= (enemy.get_y() + enemy.get_height() * 0.5f + 1.0f));
 }
 
-void Player::remove_sprite(int idx, Sprite*& sprites, int& sprites_count) {
-	sprites_count--;
-	sprites[idx] = sprites[sprites_count];
-	if (sprites_count == 0) {
-		free(sprites);
-		sprites = nullptr;
-	} else {
-		Sprite* temp = (Sprite*)realloc(sprites, sizeof(*sprites) * sprites_count);
-		if (temp != nullptr) {
-			sprites = temp;
-		}
-	}
-}
-
 void Player::spawn_coin(float x, float y, Sprite*& sprites, int& sprites_count) {
-	sprites_count++;
-	Sprite* temp = (Sprite*)realloc(sprites, sizeof(*sprites) * sprites_count);
-	if (temp != nullptr) {
-		sprites = temp;
-	}
-	new (&sprites[sprites_count - 1]) Sprite(x, y - 3, 3, 2, COIN);
-	sprites[sprites_count - 1].set_vertical_speed(-0.7f);
+	Sprite* coin = Sprite::add_new_sprite(sprites, sprites_count);
+	*coin = Sprite(x, y - 3, 3, 2, COIN);
+	coin->set_vertical_speed(-0.7f);
 }
 
 bool Player::vertical_move_object(
@@ -86,7 +68,7 @@ bool Player::player_collision_model(
 		if (check_collision(sprites[i])) {
 			int result = sprites[i].handle_collision(*this, score);
 			if (result == 1) {
-				remove_sprite(i, sprites, sprites_count);
+				Sprite::remove_sprite(i, sprites, sprites_count);
 				i--;
 				continue;
 			} else if (result == -1) {
