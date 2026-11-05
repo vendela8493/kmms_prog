@@ -9,21 +9,6 @@
 
 using namespace rva;
 
-void create_level(
-	int current_level, Player& player, Level& level, 
-	Sprite*& sprite, int& sprites_count, int& score
-);
-
-void kill_player(
-	Player& player, Level& level, Sprite*& sprite,
-	int& sprites_count, int& score, int& current_level
-);
-
-void switch_level(
-	Player& player, Level& level, Sprite*& sprite,
-	int& sprites_count, int& score
-);
-
 int main()
 {
 	const int MAP_WIDTH = 80;
@@ -39,10 +24,8 @@ int main()
 	int sprites_count = 0;
 	
 	int score = 0;
-	int current_level = 1;
-	int max_level = 3;
 
-	create_level(current_level, player, level, sprite, sprites_count, score);
+	level.create_level(player, sprite, sprites_count, score);
 	
 	do {
 		map.clear_map();
@@ -66,7 +49,7 @@ int main()
 		}
 		
 		if (player.get_y() > map.get_map_height()) {
-			kill_player(player, level, sprite, sprites_count, score, current_level);
+			level.restart_level(player, sprite, sprites_count, score);
 			continue;
 		}
 		
@@ -75,12 +58,12 @@ int main()
 			level.get_elements(), level.get_count(),
 			sprite, sprites_count)
 			) {
-			switch_level(player, level, sprite, sprites_count, score);
+			level.next_level(player, sprite, sprites_count, score);
 			continue;
 		}
 	
 		if (player.player_collision_model(level, sprite, sprites_count, score)) {
-			kill_player(player, level, sprite, sprites_count, score, current_level);
+			level.restart_level(player, sprite, sprites_count, score);
 			continue;
 		}
 		
@@ -115,60 +98,4 @@ int main()
 	free(sprite);
 	
 	return 0;
-}
-
-void create_level(
-	int current_level, Player& player, Level& level, 
-	Sprite*& sprite, int& sprites_count, int& score
-) {
-	system("color 9F");
-	
-	level.load(current_level);
-	
-	free(sprite);
-	sprites_count = 0;
-	sprite = nullptr;
-	
-	player = Player(39, 10);
-	
-	if (current_level == 1) {
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
-	}
-	else if (current_level == 2) {
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(65, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(160, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(175, 10, 3, 2, ENEMY);
-	}
-	else if (current_level == 3) {
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(50, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(90, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
-		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(130, 10, 3, 2, ENEMY);
-	}
-}
-
-void kill_player(
-	Player& player, Level& level, Sprite*& sprite,
-	int& sprites_count, int& score, int& current_level
-) {
-	system("color 4F");
-	Sleep(500);
-	score = 0;
-	create_level(current_level, player, level, sprite, sprites_count, score);
-}
-
-void switch_level(
-	Player& player, Level& level,
-	Sprite*& sprite, int& sprites_count, int& score
-) {
-	level.next_level();
-	system("color 2F");
-	Sleep(500);
-	create_level(level.get_current_level(), player, level, sprite, sprites_count, score);
 }

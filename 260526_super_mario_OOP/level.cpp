@@ -1,4 +1,9 @@
 #include "level.hpp"
+#include "player.hpp"
+#include "sprite.hpp"
+
+#include <cstdlib>
+#include <windows.h>
 
 namespace rva {
 
@@ -89,6 +94,55 @@ void Level::hit_block(int index) {
 			background_elem[index].set_kind(BOX);
 		}
 	}
+}
+
+
+void Level::create_level( Player& player, Sprite*& sprite, int& sprites_count, int& score) {
+	system("color 9F");
+	
+	load(current_level);
+	
+	free(sprite);
+	sprites_count = 0;
+	sprite = nullptr;
+	
+	player = Player(39, 10);
+	
+	if (current_level == 1) {
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
+	}
+	else if (current_level == 2) {
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(65, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(160, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(175, 10, 3, 2, ENEMY);
+	}
+	else if (current_level == 3) {
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(50, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(90, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(130, 10, 3, 2, ENEMY);
+	}
+}
+
+void Level::restart_level(Player& player, Sprite*& sprite, int& sprites_count, int& score) {
+	system("color 4F");
+	Sleep(500);
+	score = 0;
+	create_level(player, sprite, sprites_count, score);
+}
+
+void Level::next_level(
+	Player& player,	Sprite*& sprite, int& sprites_count, int& score) {
+	next_level();
+	system("color 2F");
+	Sleep(500);
+	create_level(player, sprite, sprites_count, score);
 }
 
 }

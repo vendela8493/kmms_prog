@@ -6,6 +6,9 @@
 
 namespace rva {
 
+class Player;
+class Sprite;
+
 class Level {
 	private:
 		GameObject* background_elem;
@@ -21,6 +24,10 @@ class Level {
 		void add_background_elem(const GameObject& elem);
 		void next_level();
 
+		void create_level(Player& player, Sprite*& sprite, int& sprites_count, int& score);
+		void restart_level(Player& player, Sprite*& sprite, int& sprites_count, int& score);
+		void next_level(Player& player, Sprite*& sprite, int& sprites_count, int& score);
+		
 		int get_current_level() const;
 		int get_max_level() const;
 
