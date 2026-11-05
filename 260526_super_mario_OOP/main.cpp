@@ -5,12 +5,9 @@
 #include "section.hpp"
 
 #include <cstdlib>
-#include <new>
 #include <windows.h>
 
 using namespace rva;
-
-Sprite* add_new_sprite(Sprite*& sprite, int& sprites_count);
 
 void create_level(
 	int current_level, Player& player, Level& level, 
@@ -26,8 +23,6 @@ void switch_level(
 	Player& player, Level& level, Sprite*& sprite,
 	int& sprites_count, int& score
 );
-
-void remove_sprite(int i, Sprite*& sprite, int& sprites_count);
 
 int main()
 {
@@ -47,7 +42,6 @@ int main()
 	int current_level = 1;
 	int max_level = 3;
 
-	
 	create_level(current_level, player, level, sprite, sprites_count, score);
 	
 	do {
@@ -103,7 +97,7 @@ int main()
 			);
 			
 			if (sprite[i].get_y() > map.get_map_height()) {
-				remove_sprite(i, sprite, sprites_count);
+				Sprite::remove_sprite(i, sprite, sprites_count);
 				i--;
 				continue;
 			}
@@ -123,16 +117,6 @@ int main()
 	return 0;
 }
 
-Sprite* add_new_sprite(Sprite*& sprite, int& sprites_count) {
-	sprites_count++;
-	Sprite* temp = (Sprite*)realloc( sprite, sizeof(*sprite) * sprites_count );
-	if (temp != nullptr) {
-		sprite = temp;
-	}
-	new (&sprite[sprites_count - 1]) Sprite();
-	return &sprite[sprites_count - 1];
-}
-
 void create_level(
 	int current_level, Player& player, Level& level, 
 	Sprite*& sprite, int& sprites_count, int& score
@@ -148,24 +132,24 @@ void create_level(
 	player = Player(39, 10);
 	
 	if (current_level == 1) {
-		*add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
 	}
 	else if (current_level == 2) {
-		*add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(65, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(160, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(175, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(65, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(160, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(175, 10, 3, 2, ENEMY);
 	}
 	else if (current_level == 3) {
-		*add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(50, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(90, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
-		*add_new_sprite(sprite, sprites_count) = Sprite(130, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(25, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(50, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(80, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(90, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(120, 10, 3, 2, ENEMY);
+		*Sprite::add_new_sprite(sprite, sprites_count) = Sprite(130, 10, 3, 2, ENEMY);
 	}
 }
 
@@ -187,18 +171,4 @@ void switch_level(
 	system("color 2F");
 	Sleep(500);
 	create_level(level.get_current_level(), player, level, sprite, sprites_count, score);
-}
-
-void remove_sprite(int i, Sprite*& sprite, int& sprites_count) {
-	sprites_count--;
-	sprite[i] = sprite[sprites_count];
-	if (sprites_count == 0) {
-		free(sprite);
-		sprite = nullptr;
-	} else {
-		Sprite* temp = (Sprite*)realloc(sprite, sizeof(*sprite) * sprites_count);
-		
-		if (temp != nullptr)
-			sprite = temp;
-	}	
 }

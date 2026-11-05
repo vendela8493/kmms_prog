@@ -29,6 +29,11 @@ class Sprite : public MovingObject {
 		);
 
 		int handle_collision(const Player& player, int& score);
+		
+		static Sprite* add_new_sprite(Sprite*& sprite, int& sprites_count);
+		static void remove_sprite(int i, Sprite*& sprite, int& sprites_count);
+
+
 };
 
 }

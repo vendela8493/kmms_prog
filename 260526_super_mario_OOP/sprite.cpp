@@ -1,6 +1,9 @@
 #include "player.hpp"
 #include "sprite.hpp"
 
+#include <cstdlib>
+#include <new>
+
 namespace rva {
 
 Sprite::Sprite(
@@ -54,6 +57,30 @@ int Sprite::handle_collision(const Player& player, int& score) {
 		return 1;
 	}
 	return 0;
+}
+
+void Sprite::remove_sprite(int idx, Sprite*& sprite, int& sprites_count) {
+	sprites_count--;
+	sprite[idx] = sprite[sprites_count];
+	if (sprites_count == 0) {
+		free(sprite);
+		sprite = nullptr;
+	} else {
+		Sprite* temp = (Sprite*)realloc(sprite, sizeof(*sprite) * sprites_count);
+		if (temp != nullptr) {
+			sprite = temp;
+		}
+	}
+}
+
+Sprite* Sprite::add_new_sprite(Sprite*& sprite, int& sprites_count) {
+	sprites_count++;
+	Sprite* temp = (Sprite*)realloc( sprite, sizeof(*sprite) * sprites_count );
+	if (temp != nullptr) {
+		sprite = temp;
+	}
+	new (&sprite[sprites_count - 1]) Sprite();
+	return &sprite[sprites_count - 1];
 }
 
 }
