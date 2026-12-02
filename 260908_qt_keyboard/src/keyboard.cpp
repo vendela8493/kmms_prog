@@ -54,7 +54,7 @@ KeyBoard::KeyBoard(const int width, QWidget* parent)
 }
 
 void KeyBoard::animate_button(const int code) {
-	buttons.at(code)->animateClick();
+	buttons.at(code)->click();
 }
 
 QString KeyBoard::get_key_text(const int code) const {
@@ -62,7 +62,7 @@ QString KeyBoard::get_key_text(const int code) const {
 }
 
 bool KeyBoard::is_key_allowed(const int code) const noexcept {
-	return keyboard_data->is_key_allowed(code);
+	return buttons.find(code) != buttons.end();
 }
 
 // ----------------------------------------------------------------------------
@@ -76,6 +76,13 @@ void KeyBoard::create_buttons(
 ) {
 	for (int i = 0; i < data.size(); i++) {
         KeyBoardButton* btn = new KeyBoardButton(data[i].text);
+		
+		btn->setFocusPolicy(Qt::NoFocus);
+		
+		connect(btn, &QPushButton::clicked, this, [this, btn]() {
+			emit textPressed(btn->text());
+		});
+		
 		btn->setMinimumSize(button_width, button_width);
         
 		layout->addWidget(btn, line, i * 2 + start_position, 2, 2);
