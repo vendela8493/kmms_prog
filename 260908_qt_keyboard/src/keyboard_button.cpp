@@ -2,7 +2,7 @@
 
 #include <QSizePolicy>
 
-using biv::KeyBoardButton;
+using rva::KeyBoardButton;
 
 KeyBoardButton::KeyBoardButton(const QString& text, QWidget* parent)
     : QPushButton(parent) {

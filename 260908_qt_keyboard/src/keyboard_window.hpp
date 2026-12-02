@@ -8,7 +8,7 @@
 
 #include "keyboard.hpp"
 
-namespace biv {
+namespace rva {
 	class KeyBoardWindow : public QWidget {
 		private:
 			QLineEdit* display;

@@ -10,7 +10,7 @@
 #include "keyboard_data.hpp"
 #include "key_data.hpp"
 
-namespace biv {
+namespace rva {
 	class KeyBoard : public QWidget {
 		private:
 			const int button_width;
