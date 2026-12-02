@@ -14,9 +14,13 @@ KeyBoard::KeyBoard(const int width, QWidget* parent)
 	// 1-я линия
 	create_buttons(keyboard_data->get_line1(), keys_layout, 0, 0);
 	
-	KeyBoardButton* backspace_btn = new KeyBoardButton("Удалить");
-	backspace_btn->setMinimumSize(2 * button_width, button_width);
-	keys_layout->addWidget(backspace_btn, 0, 26, 2, 3);
+	backspace_button = new KeyBoardButton("Удалить");
+	backspace_button->setMinimumSize(2 * button_width, button_width);
+	backspace_button->setFocusPolicy(Qt::NoFocus);
+	keys_layout->addWidget(backspace_button, 0, 26, 2, 3);
+	
+	connect(backspace_button, &QPushButton::clicked,
+			this, &KeyBoard::backspacePressed);
 
 	// 2-я линия
 	KeyBoardButton* tab_btn = new KeyBoardButton("Tab");
@@ -32,9 +36,13 @@ KeyBoard::KeyBoard(const int width, QWidget* parent)
 	
 	create_buttons(keyboard_data->get_line3(), keys_layout, 4, 4);
 	
-	KeyBoardButton* enter_btn = new KeyBoardButton("Enter");
-	enter_btn->setMinimumSize(2 * button_width, button_width);
-	keys_layout->addWidget(enter_btn, 4, 26, 2, 3);
+	enter_button = new KeyBoardButton("Enter");
+	enter_button->setMinimumSize(2 * button_width, button_width);
+	enter_button->setFocusPolicy(Qt::NoFocus);
+	keys_layout->addWidget(enter_button, 4, 26, 2, 3);
+	
+	connect(enter_button, &QPushButton::clicked,
+			this, &KeyBoard::enterPressed);
 	
 	// 4-я линия
 	KeyBoardButton* left_shift_btn = new KeyBoardButton("Shift");
@@ -48,9 +56,14 @@ KeyBoard::KeyBoard(const int width, QWidget* parent)
 	keys_layout->addWidget(right_shift_btn, 6, 25, 2, 4);
 
 	// 5-я линия
-	KeyBoardButton* space = new KeyBoardButton();
-	space->setMinimumSize(8 * button_width, button_width);
-	keys_layout->addWidget(space, 8, 7, 2, 16);
+	space_button = new KeyBoardButton();
+	space_button->setMinimumSize(8 * button_width, button_width);
+	space_button->setFocusPolicy(Qt::NoFocus);
+	keys_layout->addWidget(space_button, 8, 7, 2, 16);
+	
+	connect(space_button, QPushButton::clicked, this, [this]() {
+		emit textPressed(" ");
+	});
 }
 
 void KeyBoard::animate_button(const int code) {
@@ -63,6 +76,16 @@ QString KeyBoard::get_key_text(const int code) const {
 
 bool KeyBoard::is_key_allowed(const int code) const noexcept {
 	return buttons.find(code) != buttons.end();
+}
+
+void KeyBoard::press_special_key(int key) {
+    if (key == Qt::Key_Backspace) {
+        backspace_button->click();
+    } else if (key == Qt::Key_Return || key == Qt::Key_Enter) {
+        enter_button->click();
+    } else if (key == Qt::Key_Space) {
+        space_button->click();
+    }
 }
 
 // ----------------------------------------------------------------------------

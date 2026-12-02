@@ -4,6 +4,7 @@
 #include <QLabel>
 #include <QPixmap>
 #include <QVBoxLayout>
+#include <QMessageBox>
 
 using rva::KeyBoardWindow;
 
@@ -22,6 +23,7 @@ KeyBoardWindow::KeyBoardWindow(QWidget* parent) : QWidget(parent) {
 	smail_layout->addWidget(image);
 
     display = new QLineEdit();
+	display->setFocusPolicy(Qt::NoFocus);
 	display->setMinimumHeight(80);
 	display->setFont(QFont("Roboto", 40));
     display->setReadOnly(true);
@@ -32,6 +34,16 @@ KeyBoardWindow::KeyBoardWindow(QWidget* parent) : QWidget(parent) {
 	connect(keyboard, &KeyBoard::textPressed, this, [this](const QString& text) {
 		display->setText(display->text() + text);
 	});
+	
+	connect(keyboard, &KeyBoard::backspacePressed, this, [this]() {
+		QString text = display->text();
+		text.chop(1);
+		display->setText(text);
+	});
+	
+	connect(keyboard, &KeyBoard::enterPressed, this, [this]() {
+		QMessageBox::information(this, "Ввод", "Ввод подтверждён!");
+	});
 
     QVBoxLayout* main_layout = new QVBoxLayout(this);
 	main_layout->addLayout(smail_layout);
@@ -40,8 +52,19 @@ KeyBoardWindow::KeyBoardWindow(QWidget* parent) : QWidget(parent) {
 }
 
 void KeyBoardWindow::keyPressEvent(QKeyEvent* event) {
-	const int key = event->nativeVirtualKey();
-	if (keyboard->is_key_allowed(key)) {
-		keyboard->animate_button(key);
+	const int key = event->key();
+	
+	if (key == Qt::Key_Backspace ||
+		key == Qt::Key_Return ||
+		key == Qt::Key_Enter ||
+		key == Qt::Key_Space) {
+		keyboard->press_special_key(key);
+		return;
+	}
+	
+	const int native_key = event->nativeVirtualKey();
+	
+	if (keyboard->is_key_allowed(native_key)) {
+		keyboard->animate_button(native_key);
 	}
 }
